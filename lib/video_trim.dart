@@ -1,5 +1,3 @@
-library video_trim;
-
 export 'src/trimmer.dart';
 export 'src/file_utils.dart';
 

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../video_trim.dart';
-import '../utils/duration_style.dart';
 import 'fixed_viewer/fixed_trim_viewer.dart';
 import 'scrollable_viewer/scrollable_trim_viewer.dart';
-import 'trim_editor_properties.dart';
 
 enum ViewerType {
   /// Automatically decide whether to use the
@@ -170,7 +168,7 @@ class TrimViewer extends StatefulWidget {
   /// know when all the thumbnails are loaded.
   ///
   const TrimViewer({
-    Key? key,
+    super.key,
     required this.trimmer,
     this.maxVideoLength = const Duration(milliseconds: 0),
     this.type = ViewerType.auto,
@@ -186,7 +184,7 @@ class TrimViewer extends StatefulWidget {
     this.editorProperties = const TrimEditorProperties(),
     this.areaProperties = const TrimAreaProperties(),
     this.onThumbnailLoadingComplete,
-  }) : super(key: key);
+  });
 
   @override
   State<TrimViewer> createState() => _TrimViewerState();
@@ -199,9 +197,11 @@ class _TrimViewerState extends State<TrimViewer> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     widget.trimmer.eventStream.listen((event) {
+      if (!mounted) return;
       if (event == TrimmerEvent.initialized) {
-        final totalDuration =
-            widget.trimmer.videoPlayerController!.value.duration;
+        final controller = widget.trimmer.videoPlayerController;
+        if (controller == null) return;
+        final totalDuration = controller.value.duration;
         final maxVideoLength = widget.maxVideoLength;
         final paddingFraction = widget.paddingFraction;
         final trimAreaDuration = Duration(

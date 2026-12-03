@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:video_trim_example/trimmer_view.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({Key? key}) : super(key: key);
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,43 +18,26 @@ class HomePage extends StatelessWidget {
         child: ElevatedButton(
           child: const Text("LOAD VIDEO"),
           onPressed: () async {
+            final navigator = Navigator.of(context);
             FilePickerResult? result = await FilePicker.platform.pickFiles(
               type: FileType.video,
-              allowCompression: false,
+              compressionQuality: 0,
             );
-            // if (result != null) {
-            //   File file = File(result.files.single.path!);
-            //   Navigator.pushReplacement(
-            //     context,
-            //     MaterialPageRoute(
-            //       builder: (context) => TrimmerView(file),
-            //     ),
-            //   );
-            //   // Navigator.of(context).push(
-            //   //   MaterialPageRoute(builder: (context) {
-            //   //     return TrimmerView(file);
-            //   //   }),
-            //   // );
-            // }
-            if (result != null) {
+            if (result != null && result.files.single.path != null) {
+              if (!context.mounted) return;
               File file = File(result.files.single.path!);
 
               showDialog(
                 context: context,
                 barrierDismissible: false,
-                builder: (_) =>
-                    const Center(child: CircularProgressIndicator()),
+                builder: (_) => const Center(child: CircularProgressIndicator()),
               );
-
-              // Pre-initialize video if needed (optional optimization)
-              // await somePreInitMethod(file);
 
               await Future.delayed(const Duration(milliseconds: 300));
 
-              Navigator.of(context).pop();
-
-              Navigator.pushReplacement(
-                context,
+              if (!context.mounted) return;
+              navigator.pop();
+              navigator.pushReplacement(
                 MaterialPageRoute(
                   builder: (context) => TrimmerView(file),
                 ),

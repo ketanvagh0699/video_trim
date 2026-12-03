@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -14,5 +16,25 @@ class MethodChannelVideoTrim extends VideoTrimPlatform {
     final version =
         await methodChannel.invokeMethod<String>('getPlatformVersion');
     return version;
+  }
+
+  @override
+  Future<File> trimVideo(File file, int startMs, int endMs) async {
+    final Map<String, dynamic> arguments = {
+      'path': file.path,
+      'startMs': startMs,
+      'endMs': endMs,
+    };
+
+    final String? outputPath = await methodChannel.invokeMethod<String>(
+      'trimVideo',
+      arguments,
+    );
+
+    if (outputPath == null) {
+      throw Exception('Failed to trim video: null output path');
+    }
+
+    return File(outputPath);
   }
 }

@@ -1,10 +1,11 @@
-// ignore: depend_on_referenced_packages
+import 'dart:io';
+
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'video_trim_method_channel.dart';
 
 abstract class VideoTrimPlatform extends PlatformInterface {
-  /// Constructs a VideoTrimmer_2Platform.
+  /// Constructs a [VideoTrimPlatform].
   VideoTrimPlatform() : super(token: _token);
 
   static final Object _token = Object();
@@ -26,5 +27,9 @@ abstract class VideoTrimPlatform extends PlatformInterface {
 
   Future<String?> getPlatformVersion() {
     throw UnimplementedError('platformVersion() has not been implemented.');
+  }
+
+  Future<File> trimVideo(File file, int startMs, int endMs) {
+    throw UnimplementedError('trimVideo() has not been implemented.');
   }
 }

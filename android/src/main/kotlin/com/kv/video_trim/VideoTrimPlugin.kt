@@ -32,6 +32,9 @@ class VideoTrimPlugin: FlutterPlugin, MethodCallHandler {
 
   override fun onMethodCall(@NonNull call: MethodCall, @NonNull result: Result) {
     when (call.method) {
+      "getPlatformVersion" -> {
+        result.success("Android ${Build.VERSION.RELEASE}")
+      }
       "trimVideo" -> {
         val path = call.argument<String>("path")
         val startMs = call.argument<Int>("startMs")
@@ -111,7 +114,11 @@ class VideoTrimPlugin: FlutterPlugin, MethodCallHandler {
 
       // Set orientation hint if video track was found
       videoFormat?.let {
-        val rotation = it.getInteger(MediaFormat.KEY_ROTATION, 0)
+        val rotation = if (it.containsKey(MediaFormat.KEY_ROTATION)) {
+          it.getInteger(MediaFormat.KEY_ROTATION)
+        } else {
+          0
+        }
         muxer.setOrientationHint(rotation)
       }
 
@@ -147,7 +154,8 @@ class VideoTrimPlugin: FlutterPlugin, MethodCallHandler {
           bufferInfo.size = sampleSize
           bufferInfo.offset = 0
           bufferInfo.flags = extractor.sampleFlags
-          bufferInfo.presentationTimeUs = extractor.sampleTime - (startTimeMs * 1000)
+          bufferInfo.presentationTimeUs =
+            maxOf(0L, extractor.sampleTime - (startTimeMs * 1000))
 
           // Write sample to muxer
           muxer.writeSampleData(indexMap[i]!!, buffer, bufferInfo)
@@ -160,11 +168,8 @@ class VideoTrimPlugin: FlutterPlugin, MethodCallHandler {
 
       // Finish up
       muxer.stop()
-      muxer.release()
-      extractor.release()
-
     } catch (e: IOException) {
-      throw IOException("Failed to trim video: ${e.message}")
+      throw IOException("Failed to trim video: ${e.message}", e)
     } finally {
       extractor.release()
       muxer.release()

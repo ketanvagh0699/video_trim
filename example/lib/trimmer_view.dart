@@ -34,7 +34,7 @@ class _TrimmerViewState extends State<TrimmerView> {
     );
   }
 
-  _saveVideo() async {
+  Future<void> _saveVideo() async {
     if (!mounted) return;
     setState(() {
       _progressVisibility = true;

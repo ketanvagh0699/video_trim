@@ -11,6 +11,8 @@ public class VideoTrimPlugin: NSObject, FlutterPlugin {
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "getPlatformVersion":
+      result("iOS " + UIDevice.current.systemVersion)
     case "trimVideo":
       guard let args = call.arguments as? [String: Any],
             let path = args["path"] as? String,

@@ -6,11 +6,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../video_trim.dart';
-import '../../utils/duration_style.dart';
 import '../../utils/editor_drag_type.dart';
-import '../trim_area_properties.dart';
 import '../trim_editor_painter.dart';
-import '../trim_editor_properties.dart';
 import 'fixed_thumbnail_viewer.dart';
 
 class FixedTrimViewer extends StatefulWidget {
@@ -409,21 +406,12 @@ class _FixedTrimViewerState extends State<FixedTrimViewer>
   @override
   void dispose() {
     _animationController?.dispose();
-    videoPlayerController.removeListener(() {});
+    final controller = widget.trimmer.videoPlayerController;
+    if (controller != null && controller.value.isInitialized) {
+      controller.pause();
+    }
     super.dispose();
   }
-
-  // @override
-  // void dispose() {
-  //   videoPlayerController.pause();
-  //   widget.onChangePlaybackState!(false);
-  //   if (_videoFile != null) {
-  //     videoPlayerController.setVolume(0.0);
-  //     videoPlayerController.dispose();
-  //     widget.onChangePlaybackState!(false);
-  //   }
-  //   super.dispose();
-  // }
 
   @override
   Widget build(BuildContext context) {

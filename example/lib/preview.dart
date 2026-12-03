@@ -6,7 +6,7 @@ import 'package:video_player/video_player.dart';
 class Preview extends StatefulWidget {
   final File? outputVideoFile;
 
-  const Preview(this.outputVideoFile, {Key? key}) : super(key: key);
+  const Preview(this.outputVideoFile, {super.key});
 
   @override
   State<Preview> createState() => _PreviewState();
